@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Petualangan Paus: Berkomunikasi</title>
+<meta name="claude:search" content="Game kuis interaktif untuk siswa kelas 1 SD, pelajaran Informatika materi Berkomunikasi. Pemain memilih jawaban dari 50 soal dan menggerakkan Ikan Paus di laut untuk makan ikan; ada 5 nyawa, 4 level, skor, dan sertifikat cetak. Mirip game petualangan bawah laut bergaya animasi 3D.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0b3a66;--sea1:#8fe3ff;--sea2:#1e88d8;--sea3:#0a3d7a;--sun:#ffb800;--ok:#1fa85a;--bad:#e5484d;--card:#ffffff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:#06284f;color:var(--ink);font-family:"Baloo 2","Comic Sans MS",system-ui,sans-serif;font-size:18px;min-height:100vh}
+.scr{display:none;max-width:860px;margin:0 auto;padding:12px}.scr.on{display:block}
+.card{background:var(--card);border-radius:24px;padding:18px;box-shadow:0 8px 0 #0a3d7a55,0 14px 30px #0006}
+h1{font-size:2rem;margin:.2em 0;text-align:center;color:#0b5cad}
+input.f{width:100%;font:inherit;padding:10px 14px;border-radius:14px;border:3px solid #7cc4f5;margin:4px 0 12px}
+.btn{font:inherit;font-weight:800;border:0;border-radius:18px;padding:10px 22px;background:var(--sun);color:#4a2c00;box-shadow:0 5px 0 #c98a00;cursor:pointer}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #c98a00}
+.big{display:block;margin:10px auto;font-size:1.3rem}
+.hud{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:#fff;font-weight:700;padding:4px 4px 8px}
+#scene{position:relative;height:210px;border-radius:24px;overflow:hidden;border:4px solid #bfeaff;background:linear-gradient(#8fe3ff,#1e88d8 60%,#0a3d7a)}
+#scene[data-lv="1"]{background:linear-gradient(#7fd6f0,#1a7fc0 60%,#08336a)}
+#scene[data-lv="2"]{background:linear-gradient(#6ab9e0,#1568a8 60%,#062a58)}
+#scene[data-lv="3"]{background:linear-gradient(#4c97c8,#0f4f90 60%,#041e44)}
+#scene .floor{position:absolute;left:0;right:0;bottom:0;height:34px;background:linear-gradient(#f3d79a,#d9ae62);font-size:26px;line-height:24px;white-space:nowrap;overflow:hidden}
+.bub{position:absolute;bottom:-20px;width:14px;height:14px;border-radius:50%;background:#ffffff66;border:2px solid #fff9;animation:up 7s linear infinite}
+@keyframes up{to{transform:translateY(-250px)}}
+#whale{position:absolute;bottom:60px;width:130px;transition:left .8s ease-in-out;animation:bob 2s ease-in-out infinite}
+#whale svg{width:100%;display:block;transform:scaleX(-1);filter:drop-shadow(0 6px 4px #0005)}
+@keyframes bob{50%{margin-bottom:8px}}
+#whale.chomp svg{animation:chomp .4s 2}
+@keyframes chomp{50%{transform:scaleX(-1.15) scaleY(1.15)}}
+#whale.hit{animation:shake .5s 2}
+@keyframes shake{25%{transform:translateX(-10px) rotate(-6deg)}75%{transform:translateX(10px) rotate(6deg)}}
+.stars{position:absolute;top:-30px;left:40px;font-size:24px;display:none;animation:spin 1s linear infinite}
+.stars.on{display:block}
+@keyframes spin{to{transform:rotate(360deg)}}
+.obj{position:absolute;bottom:58px;font-size:56px;animation:pop .3s}
+@keyframes pop{from{transform:scale(0)}}
+#prog{height:12px;border-radius:8px;background:#ffffff44;margin:8px 0;overflow:hidden}#prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffd93b,#ff8a3d);transition:width .6s}
+.lv{display:inline-block;background:#ffd93b;color:#5a3a00;border-radius:12px;padding:0 12px;font-weight:800}
+.pic{font-size:64px;text-align:center;line-height:1.1;background:#eaf7ff;border-radius:18px;border:3px dashed #7cc4f5;margin:6px auto 10px;max-width:220px}
+.q{font-size:1.25rem;font-weight:700;text-align:center;margin:4px 0 10px}
+.opts{display:grid;gap:10px}
+.o{font:inherit;font-weight:700;text-align:left;padding:12px 16px;border-radius:16px;border:3px solid #7cc4f5;background:#f4fbff;color:var(--ink);cursor:pointer}
+.o.sel{background:#ffe9a6;border-color:var(--sun)}.o.good{background:#c9f5d9;border-color:var(--ok)}.o.no{background:#ffd5d6;border-color:var(--bad)}
+.tf{grid-template-columns:1fr 1fr}.tf .o{text-align:center;font-size:1.4rem}
+.kp{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin-top:8px}
+.kp button{font:inherit;font-weight:800;width:clamp(28px,8.5vw,44px);height:44px;border-radius:10px;border:0;background:#cfeeff;box-shadow:0 3px 0 #8cc5ea;color:var(--ink)}
+.kp .w{width:auto;padding:0 14px}
+.mt{position:relative;display:flex;justify-content:space-between;align-items:center;gap:30px;padding:8px 0}
+.mt svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.it{display:flex;align-items:center;gap:6px;font-size:2.4rem;text-align:center;flex-direction:column}.it b{font-size:1.1rem}
+.mr{display:grid;gap:8px;flex:1;max-width:60%}.op{display:flex;gap:8px;align-items:center;padding:8px 10px;border-radius:14px;border:3px solid #7cc4f5;background:#f4fbff;font-weight:700;font-size:1rem;cursor:pointer}
+.dot{width:30px;height:30px;min-width:30px;border-radius:50%;background:#ff7a3d;border:4px solid #fff;box-shadow:0 0 0 3px #ff7a3d;touch-action:none;cursor:grab;display:inline-block}
+.op .dot{background:#2c9be8;box-shadow:0 0 0 3px #2c9be8;width:22px;height:22px;min-width:22px}
+.hint{text-align:center;font-size:.95rem;opacity:.75;margin:4px}
+#fb{min-height:30px;text-align:center;font-weight:800;margin-top:8px}
+.banner{position:fixed;inset:0;display:none;place-items:center;background:#000a;z-index:9;color:#fff;text-align:center;font-size:2rem;font-weight:800}.banner.on{display:grid}
+.reef{position:relative;height:240px;border-radius:24px;overflow:hidden;background:linear-gradient(#8fe3ff,#1e88d8);border:4px solid #bfeaff}
+.reef .d{position:absolute;font-size:44px;animation:dance .7s ease-in-out infinite alternate}
+.reef #whale2{position:absolute;left:50%;margin-left:-80px;bottom:50px;width:160px;animation:dance .6s ease-in-out infinite alternate}
+.reef #whale2 svg{width:100%}
+@keyframes dance{from{transform:translateY(0) rotate(-10deg)}to{transform:translateY(-22px) rotate(10deg)}}
+.fl{position:absolute;bottom:0;left:0;right:0;font-size:44px;white-space:nowrap;background:linear-gradient(#f3d79a,#d9ae62);height:48px;overflow:hidden;line-height:48px}
+#cert{display:none;background:#fffdf3;border:10px double #d79b00;border-radius:12px;text-align:center;padding:24px;margin-top:12px}
+#cert h2{font-size:2.2rem;margin:0;color:#b36b00}#cert .nm{font-size:2.4rem;font-weight:800;border-bottom:3px dotted #d79b00;display:inline-block;padding:0 24px;margin:6px 0}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+@media print{@page{size:A4 landscape;margin:10mm}body *{visibility:hidden}#cert,#cert *{visibility:visible}#cert{display:block!important;position:absolute;left:0;top:0;width:100%;margin:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+
+<section class="scr on" id="start"><div class="card">
+<div style="text-align:center;font-size:64px">🐳🐟🪸</div>
+<h1>Petualangan Paus Pintar</h1>
+<p style="text-align:center;margin:0 0 12px">Informatika Kelas 1 · Berkomunikasi<br>Jawab soal, bantu Paus makan ikan, dan sampai di terumbu karang yang indah!</p>
+<label>Nama<input class="f" id="nm" placeholder="Tulis namamu" maxlength="40"></label>
+<label>Kelas<input class="f" id="kl" placeholder="Contoh: 1A" maxlength="12"></label>
+<button class="btn big" id="go">Mulai Berenang!</button>
+<p class="hint">Benar: Paus makan ikan. Salah: Paus menabrak dan kehilangan 1 nyawa. Kamu punya 5 nyawa ❤️</p>
+</div></section>
+
+<section class="scr" id="game">
+<div class="hud"><span id="who"></span><span class="lv" id="lvl"></span><span id="lives"></span><span id="sc"></span></div>
+<div id="scene" data-lv="0"></div>
+<div id="prog"><i></i></div>
+<div class="card"><div id="qa"></div><div id="fb"></div></div>
+</section>
+
+<section class="scr" id="end"><div class="card">
+<div id="endscene"></div>
+<h1 id="endt"></h1>
+<p style="text-align:center;font-size:1.4rem;margin:4px" id="ends"></p>
+<div class="row"><button class="btn" id="cb">🏆 Lihat Sertifikat</button><button class="btn" id="again">Main Lagi</button></div>
+<div id="cert"><div style="font-size:48px">🏆🐳🏆</div><h2>SERTIFIKAT PENGHARGAAN</h2><p>Diberikan kepada</p><div class="nm" id="cn"></div><p id="ck"></p><p id="ct" style="max-width:640px;margin:8px auto"></p><p id="cd"></p><div style="font-size:36px">🐠🐟🪸🐡🐠</div>
+<button class="btn" id="pr" onclick="print()" style="margin-top:10px">🖨️ Cetak Sertifikat</button></div>
+</div></section>
+
+<div class="banner" id="bn"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const WH='<svg viewBox="0 0 130 74"><defs><linearGradient id="wg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd0ff"/><stop offset="1" stop-color="#1f74d0"/></linearGradient></defs><path d="M8 42C8 16 52 6 88 20c12 5 20 14 26 7 4-6 9-9 12-7-1 11-3 20-12 24 6 4 5 13 0 18-7-3-15-9-21-13C72 66 8 70 8 42z" fill="url(#wg)"/><path d="M18 48c22 13 54 12 72-5-10 14-48 22-72 5z" fill="#dff4ff"/><circle cx="32" cy="33" r="7" fill="#fff"/><circle cx="34" cy="34" r="4" fill="#222"/><circle cx="35.5" cy="32" r="1.4" fill="#fff"/><path d="M42 47q9 6 18 0" stroke="#16508f" fill="none" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="52" cy="22" rx="14" ry="4" fill="#fff" opacity=".4"/><circle cx="46" cy="40" r="4" fill="#ff9db5" opacity=".7"/></svg>';
+// Soal: [gambar, soal, ...]
+const PG=[['🗣️','Kita berbicara menggunakan ....',['tangan','mulut','kaki'],1],['🧑‍🤝‍🧑','Anak berbicara dengan orang di dekatnya. Ini komunikasi ....',['langsung','tidak langsung','lewat surat'],0],['📱','Alat untuk menelepon keluarga dari tempat jauh adalah ....',['kentongan','telepon genggam','koran'],1],['🪵','Benda dari bambu yang dipukul untuk tanda bahaya adalah ....',['bel','radio','kentongan'],2],['🔔','Alat yang berbunyi saat tamu menekan tombol di pintu rumah adalah ....',['bel','koran','televisi'],0],['📰','Media kertas yang berisi berita dan gambar disebut ....',['radio','koran','speaker'],1],['📻','Alat yang menyampaikan informasi terutama melalui suara adalah ....',['radio','televisi','monitor'],0],['📺','Alat yang menampilkan suara dan gambar bersama-sama adalah ....',['kentongan','surat','televisi'],2],['⌨️','Bagian komputer untuk mengetik huruf dan angka adalah ....',['mouse','keyboard','speaker'],1],['📱','Tombol power pada ponsel digunakan untuk ....',['menyalakan ponsel','mencetak surat','mengetik di koran'],0]].map(a=>({t:'pg',p:a[0],q:a[1],o:a[2],a:a[3]}));
+const BS=[['🗣️','Berbicara merupakan salah satu cara berkomunikasi.',1],['📱','Komunikasi langsung dilakukan saat orang saling berjauhan.',0],['✉️','Surat merupakan pesan yang ditulis pada kertas.',1],['🪵','Kentongan dapat digunakan untuk memberi tanda bahaya.',1],['📻','Radio menyampaikan informasi melalui suara.',1],['📺','Televisi hanya menampilkan suara tanpa gambar.',0],['📱','Telepon seluler dapat dibawa ke mana-mana.',1],['⌨️','Keyboard digunakan untuk mengetik huruf dan angka.',1],['🔊','Speaker komputer berfungsi mengolah informasi.',0],['🖥️','Komputer dapat dinyalakan dengan menekan tombol power setelah persiapan yang benar.',1]].map(a=>({t:'bs',p:a[0],q:a[1],a:a[2]}));
+const IS=[['🗣️','Kita berkomunikasi dengan mengucapkan kata-kata menggunakan ....',['mulut']],['🧑‍🤝‍🧑','Berbicara dengan orang yang berada di dekat kita disebut komunikasi ....',['langsung']],['📱','Berkomunikasi melalui alat ketika berjauhan disebut komunikasi ....',['tidak langsung']],['✉️','Pesan pada kertas yang dikirim ke alamat tujuan disebut ....',['surat']],['📮','Orang yang mengantarkan surat ke rumah penerima adalah petugas ....',['pos','kantor pos']],['🪵','Alat komunikasi dari bambu yang dipukul disebut ....',['kentongan']],['📻','Alat penerima siaran informasi berupa suara adalah ....',['radio']],['📺','Alat yang dapat menampilkan gambar dan suara adalah ....',['televisi','tv']],['🖱️','Bagian komputer yang digunakan untuk menggerakkan penunjuk di layar disebut ....',['mouse']],['🗄️','Bagian komputer yang berfungsi mengolah informasi adalah ....',['cpu']]].map(a=>({t:'is',p:a[0],q:a[1],a:a[2]}));
+const J=['Untuk mengetik huruf dan angka','Untuk menampilkan gambar','Menyampaikan informasi melalui suara','Menampilkan gambar dan suara','Untuk memberi perintah kepada komputer','Pesan yang ditulis pada kertas','Memberi tahu ada tamu','Alat komunikasi dari bambu','Menghasilkan suara','Mengolah informasi pada komputer'];
+const MT=[['📺','Televisi',3],['📻','Radio',2],['⌨️','Keyboard',0],['🖥️','Monitor',1],['🖱️','Mouse',4],['✉️','Surat',5],['🔔','Bel',6],['🪵','Kentongan',7],['🔊','Speaker',8],['🗄️','CPU',9]].map((a,i)=>{const c=J[a[2]],d=[J[(a[2]+3)%10],J[(a[2]+5)%10],J[(a[2]+7)%10]],o=[c,...d];const k=i%4;o.splice(k,0,o.shift());return{t:'mt',p:a[0],n:a[1],q:'Tarik garis dari '+a[1]+' ke jawaban yang benar!',o,a:o.indexOf(c)}});
+const PK=[['🗣️','Manakah yang termasuk cara berkomunikasi?',['berbicara','menulis','menggerakkan anggota tubuh','tidur'],[0,1,2]],['📱','Manakah contoh komunikasi tidak langsung?',['berbicara tatap muka','menelepon orang jauh','mengirim surat','berbicara dengan teman di samping'],[1,2]],['🪵','Benda apa saja yang dapat menjadi alat komunikasi?',['kentongan','bel','surat','sendok makan'],[0,1,2]],['📻','Informasi apa yang dapat didengar dari radio?',['berita','musik','iklan','warna baju penyiar'],[0,1,2]],['🖥️','Manakah perangkat komunikasi berteknologi?',['komputer','telepon seluler','asap','kentongan'],[0,1]],['📱','Bagian ponsel yang dipelajari adalah ....',['layar','speaker','kamera','roda'],[0,1,2]],['🖥️','Manakah bagian komputer?',['monitor','CPU','keyboard','mouse'],[0,1,2,3]],['💻','Pernyataan yang benar tentang komputer adalah ....',['CPU mengolah informasi','monitor menampilkan gambar','keyboard mengetik huruf dan angka','mouse menghasilkan suara'],[0,1,2]],['🔔','Apa yang termasuk komunikasi dengan benda atau tanda bunyi?',['mengetuk pintu','membunyikan bel','memukul kentongan','membaca dalam hati'],[0,1,2]],['🖥️','Langkah yang benar saat akan menyalakan komputer adalah ....',['minta bantuan orang dewasa menyambungkan listrik','nyalakan monitor','tekan tombol power CPU','menarik kabel sembarangan'],[0,1,2]]].map(a=>({t:'pk',p:a[0],q:a[1]+' (boleh lebih dari satu)',o:a[2],a:a[3]}));
+const Q=[...PG,...BS,...IS,...MT,...PK];
+const LV=['Level 1 · Sangat Mudah','Level 2 · Mudah','Level 3 · Sedang','Level 4 · Sulit'];
+const lvOf=i=>i<13?0:i<26?1:i<40?2:3;
+let i,lives,score,right,locked,name,kelas,AC;
+
+// Suara
+function tone(s){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();let t=AC.currentTime;s.forEach(([f,d,ty])=>{const o=AC.createOscillator(),g=AC.createGain();o.type=ty||'sine';o.frequency.value=f;g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d);t+=d*.8})}catch(e){}}
+const sOK=()=>tone([[523,.12],[659,.12],[784,.12],[1047,.25]]);
+const sBAD=()=>tone([[300,.2,'sawtooth'],[220,.2,'sawtooth'],[140,.4,'sawtooth']]);
+const sWIN=()=>tone([[523,.15],[659,.15],[784,.15],[1047,.3],[784,.15],[1047,.15],[1319,.5],[1047,.2],[1319,.2],[1568,.7]]);
+
+function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id))}
+function buildScene(){const sc=$('#scene');sc.innerHTML='<div class="floor">🪸🌿🪸🪨🌿🪸🌿🪸🪨🌿🪸🌿🪸🪨🌿🪸</div><div class="stars" id="st">⭐⭐⭐</div>';
+ for(let k=0;k<9;k++){const b=document.createElement('i');b.className='bub';b.style.left=(k*11+3)+'%';b.style.animationDelay=(k*.8)+'s';sc.appendChild(b)}
+ const w=document.createElement('div');w.id='whale';w.style.left='4%';w.innerHTML=WH+'<div class="stars" id="st2">⭐⭐⭐</div>';sc.appendChild(w)}
+function hud(){$('#who').textContent='🐳 '+name+' · '+kelas;$('#lives').textContent='❤️'.repeat(lives)+'🤍'.repeat(5-lives);$('#sc').textContent='⭐ '+score;$('#lvl').textContent=LV[lvOf(Math.min(i,49))];$('#prog i').style.width=(i/Q.length*100)+'%'}
+function banner(t,cb){const b=$('#bn');b.innerHTML=t;b.classList.add('on');setTimeout(()=>{b.classList.remove('on');cb()},1700)}
+
+$('#go').onclick=()=>{name=$('#nm').value.trim();kelas=$('#kl').value.trim();if(!name||!kelas){alert('Isi nama dan kelas dulu ya!');return}
+ tone([[523,.1]]);i=0;lives=5;score=0;right=0;buildScene();show('game');banner('🐳<br>Ayo mulai!<br>'+LV[0],()=>next(true))};
+$('#again').onclick=()=>{$('#cert').style.display='none';show('start')};
+$('#cb').onclick=()=>{$('#cert').style.display='block';$('#cert').scrollIntoView({behavior:'smooth'})};
+
+function next(first){
+ if(lives<=0)return end(false);
+ if(i>=Q.length)return end(true);
+ const lv=lvOf(i);$('#scene').dataset.lv=lv;hud();
+ if(!first&&(i===13||i===26||i===40)){return banner('🌊<br>'+LV[lv]+'<br>Semangat!',()=>render())}
+ render()}
+
+function render(){locked=false;$('#fb').textContent='';const q=Q[i],a=$('#qa');
+ let h=`<div class="pic">${q.p}</div><div class="q">${i+1}. ${q.q}</div>`;
+ if(q.t==='pg')h+='<div class="opts">'+q.o.map((o,k)=>`<button class="o" data-k="${k}">${'abc'[k]}. ${o}</button>`).join('')+'</div>';
+ if(q.t==='bs')h+='<div class="opts tf"><button class="o" data-k="1">✅ Benar</button><button class="o" data-k="0">❌ Salah</button></div>';
+ if(q.t==='is')h+=`<input class="f" id="inp" autocomplete="off" autocapitalize="none" placeholder="Ketik jawabanmu" style="text-align:center;font-size:1.4rem"><p class="hint">Jumlah huruf: ${q.a[0].replace(/ /g,'').length}</p><div class="kp">${'qwertyuiop asdfghjkl zxcvbnm'.split(' ').map(r=>'<div style="display:flex;gap:5px;width:100%;justify-content:center">'+[...r].map(c=>`<button data-c="${c}">${c.toUpperCase()}</button>`).join('')+'</div>').join('')}<button class="w" data-c=" ">spasi</button><button class="w" data-c="<">⌫</button><button class="btn" id="chk">Cek ✔</button></div>`;
+ if(q.t==='mt')h+='<div id="mx"></div>';
+ if(q.t==='pk')h+='<div class="opts">'+q.o.map((o,k)=>`<button class="o" data-k="${k}">⬜ ${o}</button>`).join('')+'</div><button class="btn big" id="chk">Periksa ✔</button>';
+ a.innerHTML=h;
+ if(q.t==='pg'||q.t==='bs')a.querySelectorAll('.o').forEach(b=>b.onclick=()=>fin(+b.dataset.k===q.a,q.t==='pg'?q.o[q.a]:q.a?'Benar':'Salah',b));
+ if(q.t==='is'){const inp=$('#inp');a.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{if(locked)return;const c=b.dataset.c;inp.value=c==='<'?inp.value.slice(0,-1):inp.value+c});
+  const chk=()=>{if(locked)return;const v=inp.value.toLowerCase().trim().replace(/\s+/g,' ');if(!v){$('#fb').textContent='Ketik jawabanmu dulu ya';return}fin(q.a.includes(v),q.a[0])};$('#chk').onclick=chk;inp.onkeydown=e=>{if(e.key==='Enter')chk()}}
+ if(q.t==='mt')match(q);
+ if(q.t==='pk'){const sel=new Set();a.querySelectorAll('.o').forEach(b=>b.onclick=()=>{if(locked)return;const k=+b.dataset.k;sel.has(k)?sel.delete(k):sel.add(k);b.classList.toggle('sel',sel.has(k));b.textContent=(sel.has(k)?'✅ ':'⬜ ')+q.o[k]});
+  $('#chk').onclick=()=>{if(locked)return;if(!sel.size){$('#fb').textContent='Pilih minimal satu jawaban';return}
+   const ok=sel.size===q.a.length&&q.a.every(k=>sel.has(k));a.querySelectorAll('.o').forEach((b,k)=>b.classList.add(q.a.includes(k)?'good':sel.has(k)?'no':'x'));fin(ok,q.a.map(k=>q.o[k]).join(', '))}}
+}
+
+function match(q){const m=$('#mx');
+ m.innerHTML=`<div class="mt" id="mt"><svg id="ln"></svg><div class="it">${q.p}<b>${q.n}</b><i class="dot" id="d0"></i></div><div class="mr">${q.o.map((t,k)=>`<div class="op" data-k="${k}"><i class="dot"></i>${t}</div>`).join('')}</div></div><p class="hint">Tarik titik oranye ke jawaban yang tepat (atau ketuk jawabannya)</p>`;
+ const mt=$('#mt'),d=$('#d0'),ln=$('#ln');
+ const pt=e=>{const r=mt.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+ const ct=el=>{const r=el.getBoundingClientRect(),b=mt.getBoundingClientRect();return[r.left+r.width/2-b.left,r.top+r.height/2-b.top]};
+ const draw=(x,y)=>{const[a,b]=ct(d);ln.innerHTML=`<line x1="${a}" y1="${b}" x2="${x}" y2="${y}" stroke="#ff7a3d" stroke-width="6" stroke-linecap="round"/>`};
+ const pick=op=>{const[x,y]=ct(op.querySelector('.dot'));draw(x,y);const ok=+op.dataset.k===q.a;op.classList.add(ok?'good':'no');fin(ok,q.o[q.a])};
+ let dr=false;
+ d.onpointerdown=e=>{if(locked)return;dr=true;d.setPointerCapture(e.pointerId);draw(...pt(e))};
+ d.onpointermove=e=>{if(dr)draw(...pt(e))};
+ d.onpointerup=e=>{if(!dr)return;dr=false;const el=document.elementFromPoint(e.clientX,e.clientY),op=el&&el.closest('.op');op?pick(op):ln.innerHTML=''};
+ m.querySelectorAll('.op').forEach(o=>o.onclick=()=>{if(!locked)pick(o)})}
+
+function fin(ok,correct,btn){if(locked)return;locked=true;const q=Q[i];
+ if(q.t==='pg'||q.t==='bs'){const arr=[...document.querySelectorAll('#qa .o')];arr.forEach(b=>{if(q.t==='pg'?+b.dataset.k===q.a:+b.dataset.k===q.a)b.classList.add('good')});if(!ok&&btn)btn.classList.add('no')}
+ const w=$('#whale'),sc=$('#scene'),cur=parseFloat(w.style.left),fx=4+66*(i+1)/Q.length;
+ const o=document.createElement('div');o.className='obj';o.textContent=ok?['🐟','🐠','🐡'][i%3]:['🪸','🚢'][i%2];o.style.left=(cur+17)+'%';sc.appendChild(o);
+ const fb=$('#fb');
+ if(ok){score+=2;right++;sOK();fb.style.color='#1fa85a';fb.textContent='🎉 Hebat! Benar! Nyam nyam, Paus makan ikan!';
+  w.style.left=(cur+11)+'%';setTimeout(()=>{o.remove();w.classList.add('chomp');w.style.left=fx+'%';setTimeout(()=>w.classList.remove('chomp'),900)},800)}
+ else{lives--;sBAD();fb.style.color='#e5484d';fb.innerHTML='😵 Aduh! Paus menabrak! Jawaban benar: <u>'+correct+'</u>';
+  w.style.left=(cur+11)+'%';setTimeout(()=>{w.classList.add('hit');$('#st2').classList.add('on')},800);
+  setTimeout(()=>{w.classList.remove('hit');$('#st2').classList.remove('on');o.remove();w.style.left=fx+'%'},2300)}
+ hud();$('#sc').textContent='⭐ '+score;
+ setTimeout(()=>{i++;next()},ok?2000:3200)}
+
+function end(win){show('end');const t=$('#endt'),s=$('#ends');
+ if(win){sWIN();const ds='🐠🐟🐡🦀🐙🦑🐢🐬'.match(/./gu);const reef=ds.map((e,k)=>`<span class="d" style="left:${5+k*12}%;top:${20+(k%3)*30}px;animation-delay:${k*.15}s">${e}</span>`).join('');
+  $('#endscene').innerHTML=`<div class="reef">${reef}<div id="whale2">${WH.replace('scaleX','')}</div><div class="fl">🪸🌿🪸🐚🪸🌿🪸🐚🪸🌿🪸🐚🪸🌿🪸</div></div>`;
+  t.textContent='🎉 Selamat, '+name+'! Kamu menang!';s.textContent='Skor total: '+score+' dari 100 · Benar: '+right+' dari 50 · Sisa nyawa: '+lives;
+  $('#cb').style.display='';$('#cn').textContent=name;$('#ck').textContent='Kelas: '+kelas;$('#ct').textContent='telah berhasil menyelesaikan Petualangan Paus Pintar, Ujian Informatika Kelas 1 materi Berkomunikasi, dengan skor '+score+' dari 100.';$('#cd').textContent=new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})}
+ else{sBAD();$('#endscene').innerHTML='<div style="font-size:80px;text-align:center">🐳💫🚢</div>';t.textContent='Yah, nyawa habis! 😢';s.textContent='Skor: '+score+' dari 100. Ayo coba lagi, kamu pasti bisa!';$('#cb').style.display='none'}}
+</script>
+</body>
+</html>
